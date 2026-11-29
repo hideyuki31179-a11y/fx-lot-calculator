@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FXロット計算" />
+  <meta name="theme-color" content="#0b101b" />
+  <title>FX ロット＆利確計算</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <h1>FX ロット計算</h1>
+      </div>
+      <div class="header-actions">
+        <button id="ratePillBtn" class="rate-pill" type="button" aria-label="ドル円レート設定">
+          <span class="rate-label">USD/JPY</span>
+          <strong id="headerUsdJpy">--.--</strong>
+          <span id="rateStatusDot" class="status-dot" title="レート取得状態"></span>
+        </button>
+        <button id="settingsBtn" class="icon-btn" type="button" aria-label="詳細設定">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- 1 & 2. 証拠金 ＆ リスク設定 -->
+      <section class="card compact-card">
+        <div class="control-stack">
+          <div class="control-group equity-group">
+            <label class="section-label">証拠金</label>
+            <div class="segmented" id="equityControl" role="radiogroup" aria-label="証拠金選択">
+              <button type="button" class="seg-btn" data-equity="2000000">200万</button>
+              <button type="button" class="seg-btn active" data-equity="5000000">500万</button>
+              <button type="button" class="seg-btn" data-equity="20000000">2,000万</button>
+            </div>
+          </div>
+
+          <div class="control-group risk-group">
+            <label class="section-label">リスク設定</label>
+            <div class="segmented" id="riskControl" role="radiogroup" aria-label="リスク率選択">
+              <button type="button" class="seg-btn" data-risk="0.5">0.5%</button>
+              <button type="button" class="seg-btn active" data-risk="1">1%</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="risk-summary-bar">
+          <span class="risk-summary-title">1トレード許容損失額</span>
+          <strong class="risk-summary-amount" id="allowedRiskDisplay">¥50,000</strong>
+        </div>
+      </section>
+
+      <!-- 5. 対象銘柄 -->
+      <section class="card compact-card">
+        <div class="section-head">
+          <label class="section-label">対象銘柄</label>
+          <span class="symbol-spec-hint" id="symbolSpecHint">1Lot = 100 oz</span>
+        </div>
+        <div class="symbol-grid" id="symbolControl" role="radiogroup" aria-label="対象銘柄選択">
+          <button type="button" class="symbol-btn active" data-symbol="XAUUSD">
+            <span class="sym-jp">ゴールド</span>
+            <span class="sym-code">XAUUSD</span>
+          </button>
+          <button type="button" class="symbol-btn" data-symbol="JP225">
+            <span class="sym-jp">日経225</span>
+            <span class="sym-code">JP225</span>
+          </button>
+          <button type="button" class="symbol-btn" data-symbol="USDJPY">
+            <span class="sym-jp">ドル円</span>
+            <span class="sym-code">USDJPY</span>
+          </button>
+          <button type="button" class="symbol-btn" data-symbol="EURUSD">
+            <span class="sym-jp">ユーロドル</span>
+            <span class="sym-code">EURUSD</span>
+          </button>
+          <button type="button" class="symbol-btn" data-symbol="GBPUSD">
+            <span class="sym-jp">ポンドドル</span>
+            <span class="sym-code">GBPUSD</span>
+          </button>
+        </div>
+
+        <!-- 日経225選択時のみ表示される契約サイズワンタップ切替 -->
+        <div id="jp225UnitBar" class="inline-subbar hidden">
+          <span class="subbar-label">JP225 1ロット単位:</span>
+          <div class="mini-pills" id="jp225QuickControl">
+            <button type="button" class="mini-pill active" data-jp225="1">1枚 (標準)</button>
+            <button type="button" class="mini-pill" data-jp225="10">10枚</button>
+            <button type="button" class="mini-pill" data-jp225="100">100枚</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 & 4. エントリー・損切り入力 ＆ 利確設定（RR） -->
+      <section class="card compact-card">
+        <div class="price-header-row">
+          <div class="direction-status">
+            <span id="directionBadge" class="dir-badge neutral">価格を入力</span>
+            <span id="slWidthText" class="sl-width-text">SL幅: --</span>
+          </div>
+          <button type="button" id="clearPricesBtn" class="text-action-btn">クリア</button>
+        </div>
+
+        <div class="price-inputs-grid">
+          <div class="input-box">
+            <label for="entryInput" class="input-label">エントリー値</label>
+            <div class="input-wrapper">
+              <input
+                id="entryInput"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                placeholder="2650.00"
+              />
+            </div>
+          </div>
+
+          <div class="input-box sl-box">
+            <label for="slInput" class="input-label">損切り値 (SL)</label>
+            <div class="input-wrapper">
+              <input
+                id="slInput"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                placeholder="2642.00"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="rr-row">
+          <label class="section-label">利確設定（リスクリワード）</label>
+          <div class="segmented rr-segmented" id="rrControl" role="radiogroup" aria-label="リスクリワード選択">
+            <button type="button" class="seg-btn active" data-rr="1.5">1 : 1.5</button>
+            <button type="button" class="seg-btn" data-rr="2">1 : 2</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 計算結果カード -->
+      <section class="result-card" id="resultCard">
+        <!-- 未入力・同一価格時のガイド -->
+        <div id="emptyState" class="empty-state">
+          <p id="emptyStateMsg">エントリー値と損切り値を入力すると、適正ロットと利確値（TP）が自動計算されます</p>
+        </div>
+
+        <!-- 計算完了時の表示 -->
+        <div id="calculatedState" class="calculated-state hidden">
+          <div id="minLotWarning" class="warning-banner hidden">
+            ⚠️ 最小ロット(0.01)でも許容リスクを超過します（0.01Lot時の損失: <span id="minLotLossSpan">¥0</span>）
+          </div>
+
+          <div class="hero-metrics">
+            <!-- 適正ロット -->
+            <div class="metric-primary lot-metric">
+              <div class="metric-top">
+                <span class="metric-title">適正ロット数</span>
+                <button type="button" class="copy-chip" data-copy-target="lot">コピー</button>
+              </div>
+              <div class="metric-value-wrap">
+                <span class="metric-number" id="lotResult">0.00</span>
+                <span class="metric-unit">Lot</span>
+              </div>
+              <div class="metric-sub" id="actualRiskSub">
+                実効損失: -¥0 (0.00%)
+              </div>
+            </div>
+
+            <!-- 自動算出された利確値 (TP) -->
+            <div class="metric-primary tp-metric">
+              <div class="metric-top">
+                <span class="metric-title">利確値 <em id="tpRrBadge">1:1.5</em></span>
+                <button type="button" class="copy-chip tp-copy" data-copy-target="tp">TPコピー</button>
+              </div>
+              <div class="metric-value-wrap">
+                <span class="metric-number tp-color" id="tpPriceResult">----</span>
+              </div>
+              <div class="metric-sub tp-sub" id="expectedProfitSub">
+                想定利益: +¥0 (+0.0 pips)
+              </div>
+            </div>
+          </div>
+
+          <!-- サブ情報バー（もう一方のRR比較 ＆ SLコピー） -->
+          <div class="secondary-bar">
+            <div class="sec-item">
+              <span class="sec-label" id="altRrLabel">参考 1:2 TP</span>
+              <strong class="sec-val" id="altTpValue">----</strong>
+              <span class="sec-profit" id="altTpProfit">(+¥0)</span>
+            </div>
+            <button type="button" class="sl-copy-btn" data-copy-target="sl">
+              SL値コピー
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 設定＆ドル円レート編集モーダル（ボトムシート） -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="modalTitle">計算・レート設定</h2>
+        <button type="button" id="closeModalBtn" class="close-btn" aria-label="閉じる">✕</button>
+      </div>
+
+      <div class="sheet-body">
+        <!-- ドル円換算レート -->
+        <div class="setting-block">
+          <div class="setting-head">
+            <label for="manualUsdJpyInput">ドル円（USD/JPY）換算レート</label>
+            <button type="button" id="refreshRateBtn" class="small-outline-btn">↻ 最新取得</button>
+          </div>
+          <p class="setting-desc">ゴールド・ユーロドル・ポンドドルの損益を日本円に換算する際に使用します。</p>
+          <div class="rate-edit-row">
+            <input
+              id="manualUsdJpyInput"
+              type="text"
+              inputmode="decimal"
+              class="sheet-input"
+              placeholder="154.50"
+            />
+            <button type="button" id="applyRateBtn" class="primary-small-btn">適用</button>
+          </div>
+          <span class="rate-meta" id="rateSourceText">自動取得レートを使用中</span>
+        </div>
+
+        <!-- JP225 契約サイズ -->
+        <div class="setting-block">
+          <label>日経225 (JP225) の1ロット契約サイズ</label>
+          <p class="setting-desc">Fintokei等の海外CFD標準は「1枚（1円変動＝1円）」です。口座仕様に合わせて変更できます。</p>
+          <div class="segmented" id="modalJp225Control">
+            <button type="button" class="seg-btn active" data-jp225="1">1枚</button>
+            <button type="button" class="seg-btn" data-jp225="10">10枚</button>
+            <button type="button" class="seg-btn" data-jp225="100">100枚</button>
+          </div>
+        </div>
+
+        <!-- 端数処理モード -->
+        <div class="setting-block">
+          <label>0.01ロット未満の端数処理</label>
+          <div class="segmented" id="roundingControl">
+            <button type="button" class="seg-btn active" data-rounding="floor">切り捨て（リスク上限厳守）</button>
+            <button type="button" class="seg-btn" data-rounding="round">四捨五入</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- コピー完了トースト -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite">コピーしました</div>
+
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>
